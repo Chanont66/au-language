@@ -30,6 +30,8 @@ public class Lexer {
         KEYWORDS.put("and",    Token.Type.AND);
         KEYWORDS.put("or",     Token.Type.OR);
         KEYWORDS.put("not",    Token.Type.NOT);
+        KEYWORDS.put("class",  Token.Type.CLASS);
+        KEYWORDS.put("new",    Token.Type.NEW);
     }
 
     public Lexer(String source) {

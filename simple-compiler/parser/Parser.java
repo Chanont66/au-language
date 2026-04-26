@@ -25,6 +25,7 @@ public class Parser {
         Token cur = current();
         if (cur.type == Token.Type.FUNC)  return parseFunction();
         if (cur.type == Token.Type.START) return parseStart();
+        if (cur.type == Token.Type.CLASS) return parseClass();
         return parseStatement();
     }
 
@@ -45,6 +46,26 @@ public class Parser {
         expect(Token.Type.START);
         List<ASTNode> body = parseBlock();
         return new ASTNode.StartBlock(body, line);
+    }
+
+    private ASTNode.ClassDeclaration parseClass() {
+        int line = current().line;
+        expect(Token.Type.CLASS);
+        String name = expect(Token.Type.IDENTIFIER).value;
+        expect(Token.Type.LBRACE);
+        skipNewlines();
+        List<ASTNode.VarDeclaration> fields = new ArrayList<>();
+        List<ASTNode.FuncDeclaration> methods = new ArrayList<>();
+        while (!check(Token.Type.RBRACE) && !isAtEnd()) {
+            if (check(Token.Type.FUNC)) {
+                methods.add(parseFunction());
+            } else {
+                fields.add(parseVarDeclaration());
+            }
+            skipNewlines();
+        }
+        expect(Token.Type.RBRACE);
+        return new ASTNode.ClassDeclaration(name, fields, methods, line);
     }
 
     private List<ASTNode> parseBlock() {
@@ -68,7 +89,7 @@ public class Parser {
         if (cur.type == Token.Type.LOOP) return parseLoop();
         if (cur.type == Token.Type.WHILE) return parseWhile();
         if (cur.type == Token.Type.RETURN) return parseReturn();
-        if (isTypeName(cur)) return parseVarDeclaration();
+        if (isTypeName(cur) && checkNext(Token.Type.IDENTIFIER)) return parseVarDeclaration();
 
         ASTNode expr = parseExpression();
         if (check(Token.Type.ASSIGN)) {
@@ -220,7 +241,14 @@ public class Parser {
             } else {
                 advance();
                 String propertyName = expect(Token.Type.IDENTIFIER).value;
-                expr = new ASTNode.PropertyAccess(expr, propertyName, line);
+                if (check(Token.Type.LPAREN)) {
+                    advance();
+                    List<ASTNode> args = parseArgList();
+                    expect(Token.Type.RPAREN);
+                    expr = new ASTNode.MethodCall(expr, propertyName, args, line);
+                } else {
+                    expr = new ASTNode.PropertyAccess(expr, propertyName, line);
+                }
             }
         }
         return expr;
@@ -233,6 +261,11 @@ public class Parser {
         }
         if (cur.type == Token.Type.STRING) { advance(); return new ASTNode.StringLiteral(cur.value, cur.line); }
         if (cur.type == Token.Type.BOOLEAN) { advance(); return new ASTNode.BooleanLiteral(cur.value.equals("true"), cur.line); }
+        if (cur.type == Token.Type.NEW) {
+            advance();
+            String className = expect(Token.Type.IDENTIFIER).value;
+            return new ASTNode.NewExpression(className, cur.line);
+        }
         if (cur.type == Token.Type.LBRACKET) {
             advance(); int line = cur.line; List<ASTNode> elements = new ArrayList<>();
             if (!check(Token.Type.RBRACKET)) {
@@ -279,7 +312,8 @@ public class Parser {
 
     private boolean isTypeName(Token t) {
         return t.type == Token.Type.TYPE_INT || t.type == Token.Type.TYPE_FLOAT ||
-               t.type == Token.Type.TYPE_STR || t.type == Token.Type.TYPE_BOOL || t.type == Token.Type.TYPE_VOID;
+               t.type == Token.Type.TYPE_STR || t.type == Token.Type.TYPE_BOOL || 
+               t.type == Token.Type.TYPE_VOID || t.type == Token.Type.IDENTIFIER;
     }
 
     private void skipNewlines() { while (!isAtEnd() && current().type == Token.Type.NEWLINE) pos++; }
@@ -296,6 +330,10 @@ public class Parser {
     private boolean check(Token.Type type) { return !isAtEnd() && current().type == type; }
     private Token current() { return tokens.get(pos); }
     private Token advance() { return tokens.get(pos++); }
+    private boolean checkNext(Token.Type type) {
+        if (pos + 1 >= tokens.size()) return false;
+        return tokens.get(pos + 1).type == type;
+    }
     private boolean isAtEnd() { return pos >= tokens.size() || tokens.get(pos).type == Token.Type.EOF; }
     private RuntimeException error(String msg) { return new RuntimeException("Parse error at line " + (pos < tokens.size() ? tokens.get(pos).line : -1) + ": " + msg); }
 }

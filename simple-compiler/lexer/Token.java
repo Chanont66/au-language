@@ -9,7 +9,7 @@ public class Token {
         TYPE_INT, TYPE_FLOAT, TYPE_STR, TYPE_BOOL, TYPE_VOID,
 
         // Keywords
-        SHOW, IF, ELSE, LOOP, WHILE, FUNC, RETURN, START, FROM, TO,
+        SHOW, IF, ELSE, LOOP, WHILE, FUNC, RETURN, START, FROM, TO, CLASS, NEW,
 
         // Operators
         PLUS, MINUS, STAR, SLASH, MOD,
@@ -32,10 +32,11 @@ public class Token {
     public String value;
     public int line;
 
+    // ทุกๆ token จะเก็บ 3 อย่างนี้
     public Token(Type type, String value, int line) {
-        this.type = type;
-        this.value = value;
-        this.line = line;
+        this.type = type; // ประเภทของ
+        this.value = value; // ค่าของ token
+        this.line = line; // บรรทัดที่อยู่ (เอาไว้แสดง error)
     }
 
     public String toString() {

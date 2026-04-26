@@ -1,0 +1,28 @@
+class Player {
+    str name
+    int score = 0
+
+    func void setName(str n) {
+        this.name = n
+    }
+
+    func void addScore(int s) {
+        this.score = this.score + s
+    }
+
+    func void info() {
+        show("Player: " + this.name + ", Score: " + this.score)
+    }
+}
+
+start {
+    Player p = new Player
+    p.setName("Antigravity")
+    p.addScore(10)
+    p.addScore(5)
+    
+    p.info()
+
+    p.score = 100
+    show("Manual score update: " + p.score)
+}

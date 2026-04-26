@@ -36,16 +36,44 @@ public class Interpreter {
         }
     }
 
+    private static class AuClass {
+        String name;
+        List<ASTNode.VarDeclaration> fields;
+        Map<String, AuFunction> methods = new HashMap<>();
+        AuClass(String name, List<ASTNode.VarDeclaration> fields) {
+            this.name = name; this.fields = fields;
+        }
+    }
+
+    private static class AuInstance {
+        AuClass auClass;
+        Environment fields;
+        AuInstance(AuClass auClass) {
+            this.auClass = auClass;
+            this.fields = new Environment(null);
+        }
+        @Override
+        public String toString() { return "<instance of " + auClass.name + ">"; }
+    }
+
     private static class ReturnSignal extends RuntimeException {
         Object value; ReturnSignal(Object value) { this.value = value; }
     }
 
     private Environment globalEnv = new Environment(null);
     private Map<String, AuFunction> functions = new HashMap<>();
+    private Map<String, AuClass> classes = new HashMap<>();
 
     public void run(List<ASTNode> program) {
         for (ASTNode node : program) {
-            if (node instanceof ASTNode.FuncDeclaration) {
+            if (node instanceof ASTNode.ClassDeclaration) {
+                ASTNode.ClassDeclaration cd = (ASTNode.ClassDeclaration) node;
+                AuClass cls = new AuClass(cd.name, cd.fields);
+                classes.put(cd.name, cls);
+                for (ASTNode.FuncDeclaration md : cd.methods) {
+                    cls.methods.put(md.name, new AuFunction(md.returnType, md.name, md.params, md.body, globalEnv));
+                }
+            } else if (node instanceof ASTNode.FuncDeclaration) {
                 ASTNode.FuncDeclaration fd = (ASTNode.FuncDeclaration) node;
                 functions.put(fd.name, new AuFunction(fd.returnType, fd.name, fd.params, fd.body, globalEnv));
             }
@@ -57,7 +85,8 @@ public class Interpreter {
             }
         }
         for (ASTNode node : program) {
-            if (!(node instanceof ASTNode.FuncDeclaration)) executeStatement(node, globalEnv);
+            if (!(node instanceof ASTNode.FuncDeclaration || node instanceof ASTNode.ClassDeclaration)) 
+                executeStatement(node, globalEnv);
         }
     }
 
@@ -81,6 +110,15 @@ public class Interpreter {
                 ASTNode.ArrayAccess aa = (ASTNode.ArrayAccess) asgn.target;
                 List<Object> list = (List<Object>) evaluate(aa.array, env);
                 list.set(toInt(evaluate(aa.index, env), aa.line), val);
+            } else if (asgn.target instanceof ASTNode.PropertyAccess) {
+                ASTNode.PropertyAccess pa = (ASTNode.PropertyAccess) asgn.target;
+                Object obj = evaluate(pa.expression, env);
+                if (obj instanceof AuInstance) {
+                    AuInstance inst = (AuInstance) obj;
+                    inst.fields.set(pa.propertyName, val);
+                } else {
+                    throw new RuntimeException("Runtime error at line " + asgn.line + ": Cannot set property of " + typeName(obj));
+                }
             }
         }
         else if (node instanceof ASTNode.ShowStatement) {
@@ -143,7 +181,41 @@ public class Interpreter {
             if (obj instanceof String && pa.propertyName.equals("length")) {
                 return ((String) obj).length();
             }
+            if (obj instanceof AuInstance) {
+                return ((AuInstance) obj).fields.get(pa.propertyName);
+            }
             throw new RuntimeException("Runtime error at line " + pa.line + ": Object " + typeName(obj) + " has no property '" + pa.propertyName + "'");
+        }
+        if (node instanceof ASTNode.NewExpression) {
+            ASTNode.NewExpression ne = (ASTNode.NewExpression) node;
+            AuClass cls = classes.get(ne.className);
+            if (cls == null) throw new RuntimeException("Undefined class: " + ne.className);
+            AuInstance inst = new AuInstance(cls);
+            for (ASTNode.VarDeclaration field : cls.fields) {
+                Object val = field.initializer != null ? evaluate(field.initializer, env) : defaultValue(field.typeName);
+                inst.fields.define(field.name, field.typeName, val);
+            }
+            return inst;
+        }
+        if (node instanceof ASTNode.MethodCall) {
+            ASTNode.MethodCall mc = (ASTNode.MethodCall) node;
+            Object obj = evaluate(mc.object, env);
+            if (!(obj instanceof AuInstance)) throw new RuntimeException("Runtime error at line " + mc.line + ": Cannot call method on " + typeName(obj));
+            AuInstance inst = (AuInstance) obj;
+            AuFunction method = inst.auClass.methods.get(mc.methodName);
+            if (method == null) throw new RuntimeException("Undefined method: " + mc.methodName + " in class " + inst.auClass.name);
+            
+            // ให้ fields ของ instance เป็น parent เพื่อให้เข้าถึง field ได้โดยตรง (ถ้าต้องการ)
+            // และให้ parent ของ fields เป็น global เพื่อให้เรียก function อื่นได้
+            inst.fields.parent = method.closure; 
+            Environment mEnv = new Environment(inst.fields);
+            
+            mEnv.define("this", inst.auClass.name, inst);
+            for (int i=0; i<method.params.size(); i++) {
+                mEnv.define(method.params.get(i).name, method.params.get(i).typeName, evaluate(mc.args.get(i), env));
+            }
+            try { executeBlock(method.body, mEnv); } catch (ReturnSignal r) { return r.value; }
+            return null;
         }
         if (node instanceof ASTNode.BinaryExpr) {
             ASTNode.BinaryExpr be = (ASTNode.BinaryExpr) node;

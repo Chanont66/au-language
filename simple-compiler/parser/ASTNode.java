@@ -165,4 +165,29 @@ public abstract class ASTNode {
             this.body = body; this.line = line;
         }
     }
+
+    public static class ClassDeclaration extends ASTNode {
+        public String name;
+        public List<VarDeclaration> fields;
+        public List<FuncDeclaration> methods;
+        public ClassDeclaration(String name, List<VarDeclaration> fields, List<FuncDeclaration> methods, int line) {
+            this.name = name; this.fields = fields; this.methods = methods; this.line = line;
+        }
+    }
+
+    public static class NewExpression extends ASTNode {
+        public String className;
+        public NewExpression(String className, int line) {
+            this.className = className; this.line = line;
+        }
+    }
+
+    public static class MethodCall extends ASTNode {
+        public ASTNode object;
+        public String methodName;
+        public List<ASTNode> args;
+        public MethodCall(ASTNode object, String methodName, List<ASTNode> args, int line) {
+            this.object = object; this.methodName = methodName; this.args = args; this.line = line;
+        }
+    }
 }
