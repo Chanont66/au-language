@@ -76,6 +76,7 @@ public class Lexer {
                 case '[': tokens.add(new Token(Token.Type.LBRACKET, "[", line)); pos++; break;
                 case ']': tokens.add(new Token(Token.Type.RBRACKET, "]", line)); pos++; break;
                 case ',': tokens.add(new Token(Token.Type.COMMA, ",", line)); pos++; break;
+                case '.': tokens.add(new Token(Token.Type.DOT, ".", line)); pos++; break;
 
                 case '=':
                     if (peek() == '=') { tokens.add(new Token(Token.Type.EQ, "==", line)); pos += 2; }

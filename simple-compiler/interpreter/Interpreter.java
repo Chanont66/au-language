@@ -134,6 +134,17 @@ public class Interpreter {
             List<Object> list = (List<Object>) evaluate(aa.array, env);
             return list.get(toInt(evaluate(aa.index, env), aa.line));
         }
+        if (node instanceof ASTNode.PropertyAccess) {
+            ASTNode.PropertyAccess pa = (ASTNode.PropertyAccess) node;
+            Object obj = evaluate(pa.expression, env);
+            if (obj instanceof List && pa.propertyName.equals("length")) {
+                return ((List<?>) obj).size();
+            }
+            if (obj instanceof String && pa.propertyName.equals("length")) {
+                return ((String) obj).length();
+            }
+            throw new RuntimeException("Runtime error at line " + pa.line + ": Object " + typeName(obj) + " has no property '" + pa.propertyName + "'");
+        }
         if (node instanceof ASTNode.BinaryExpr) {
             ASTNode.BinaryExpr be = (ASTNode.BinaryExpr) node;
             Object left = evaluate(be.left, env); Object right = evaluate(be.right, env);

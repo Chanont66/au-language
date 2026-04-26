@@ -74,6 +74,14 @@ public abstract class ASTNode {
         }
     }
 
+    public static class PropertyAccess extends ASTNode {
+        public ASTNode expression;
+        public String propertyName;
+        public PropertyAccess(ASTNode expression, String propertyName, int line) {
+            this.expression = expression; this.propertyName = propertyName; this.line = line;
+        }
+    }
+
     // Statements
     public static class VarDeclaration extends ASTNode {
         public String typeName;

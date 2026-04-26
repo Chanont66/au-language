@@ -16,6 +16,7 @@ public class Token {
         ASSIGN,
         EQ, NEQ, LT, GT, LTE, GTE,
         AND, OR, NOT,
+        DOT,
 
         // Delimiters
         LPAREN, RPAREN,

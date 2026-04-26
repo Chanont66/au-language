@@ -32,8 +32,6 @@
     - **Type Checking:** ทำการตรวจสอบประเภทข้อมูลขณะรัน (Dynamic Type Checking)
 - **Logic:** กำหนดว่าโหนดแต่ละประเภททำอะไร เช่น `ShowStatement` จะไปเรียก `System.out.println()`
 
-### 4. Result
-- **Output:** ผลการทำงานที่แสดงบน Terminal
 
 ---
 
@@ -56,5 +54,5 @@
 - **Control Flow:** `if`, `else if`, `else`
 - **Loops:** `loop from to` และ `while`
 - **Functions:** รองรับการประกาศฟังก์ชันและ Recursion
-- **Arrays:** การสร้างและเข้าถึงข้อมูลผ่าน index
+- **Arrays & Strings:** รองรับการเข้าถึงข้อมูลผ่าน index และฟีเจอร์ `.length`
 - **Type Safety:** แจ้งเตือนเมื่อมีการกำหนดค่าผิดประเภท (Runtime Error)

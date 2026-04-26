@@ -210,11 +210,18 @@ public class Parser {
     }
     private ASTNode parsePostfix() {
         ASTNode expr = parsePrimary();
-        while (check(Token.Type.LBRACKET)) {
-            int line = current().line; advance();
-            ASTNode index = parseExpression();
-            expect(Token.Type.RBRACKET);
-            expr = new ASTNode.ArrayAccess(expr, index, line);
+        while (check(Token.Type.LBRACKET) || check(Token.Type.DOT)) {
+            int line = current().line;
+            if (check(Token.Type.LBRACKET)) {
+                advance();
+                ASTNode index = parseExpression();
+                expect(Token.Type.RBRACKET);
+                expr = new ASTNode.ArrayAccess(expr, index, line);
+            } else {
+                advance();
+                String propertyName = expect(Token.Type.IDENTIFIER).value;
+                expr = new ASTNode.PropertyAccess(expr, propertyName, line);
+            }
         }
         return expr;
     }
