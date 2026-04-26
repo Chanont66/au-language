@@ -1,0 +1,38 @@
+// if-else.au — ตัวอย่างเงื่อนไข
+
+start {
+    int score = 85
+
+    show("=== ตรวจเกรด ===")
+    show("คะแนน: " + score)
+
+    if score >= 80 {
+        show("เกรด: A")
+    } else if score >= 70 {
+        show("เกรด: B")
+    } else if score >= 60 {
+        show("เกรด: C")
+    } else if score >= 50 {
+        show("เกรด: D")
+    } else {
+        show("เกรด: F")
+    }
+
+    // boolean condition
+    bool isPassed = score >= 50
+    if isPassed {
+        show("ผลสอบ: สอบผ่าน!")
+    } else {
+        show("ผลสอบ: สอบตก")
+    }
+
+    // comparison operators
+    int a = 10
+    int b = 20
+    if a != b {
+        show("a กับ b ไม่เท่ากัน")
+    }
+    if a < b {
+        show("a น้อยกว่า b")
+    }
+}

@@ -1,0 +1,60 @@
+# AU Language — Interpreter Documentation
+
+> ภาษาโปรแกรมจำลองที่อิง paradigm ของ Java แต่ออกแบบมาให้เขียนง่ายและอ่านเข้าใจได้ทันที
+
+---
+
+## Architecture & Execution Flow
+
+การทำงานของภาษา AU แบ่งออกเป็น 4 ขั้นตอนหลัก (Pipeline):
+
+### 1. Lexer (Lexical Analysis)
+**หน้าที่:** เปลี่ยน "ข้อความดิบ" ให้เป็นชิ้นส่วนที่เรียกว่า **Tokens**
+- **Input:** Source Code (`.au`)
+- **Process:** ไล่อ่านตัวอักษรทีละตัว แล้วจัดกลุ่มเป็น Token เพื่อให้เครื่องเข้าใจความหมายเบื้องต้น เช่น
+    - `int` -> `TYPE_INT`
+    - `show` -> `SHOW`
+    - `"Hello"` -> `STRING_LITERAL`
+- **Output:** `List<Token>`
+
+### 2. Parser (Syntactic Analysis)
+**หน้าที่:** ตรวจสอบไวยากรณ์และสร้างโครงสร้างต้นไม้ **AST (Abstract Syntax Tree)**
+- **Input:** `List<Token>`
+- **Process:** นาม Token มาเรียงต่อกันตามกฎไวยากรณ์ที่เรากำหนด (Recursive Descent Parsing)
+    - ขั้นตอนนี้จะตรวจว่าคุณ "ลืมวงเล็บ" หรือ "เขียนชื่อตัวแปรติดกัน" หรือไม่
+- **Output:** `List<ASTNode>` (แผนผังโครงสร้างโปรแกรมที่เครื่องพร้อมจะประมวลผล)
+
+### 3. Interpreter (Execution)
+**หน้าที่:** อ่านต้นไม้ AST แล้วสั่งให้เครื่องทำงานจริง
+- **Input:** `List<ASTNode>`
+- **Process:** ใช้วิธี **Tree-walking** คือการเดินไล่ไปตามกิ่งก้านของโครงสร้างต้นไม้ AST
+    - **Environment:** มีระบบจัดการ Scope สำหรับเก็บตัวแปร (Global/Local)
+    - **Type Checking:** ทำการตรวจสอบประเภทข้อมูลขณะรัน (Dynamic Type Checking)
+- **Logic:** กำหนดว่าโหนดแต่ละประเภททำอะไร เช่น `ShowStatement` จะไปเรียก `System.out.println()`
+
+### 4. Result
+- **Output:** ผลการทำงานที่แสดงบน Terminal
+
+---
+
+## How to Run
+
+1. **รันตัวอย่างหลัก (Full Demo):**
+   ```bash
+   run_au
+   ```
+
+2. **รันไฟล์ที่คุณต้องการ:**
+   ```bash
+   run_au example/variable.au
+   ```
+
+---
+
+## Features Supported
+- **Typed Variables:** `int`, `str`, `bool`, `float`
+- **Control Flow:** `if`, `else if`, `else`
+- **Loops:** `loop from to` และ `while`
+- **Functions:** รองรับการประกาศฟังก์ชันและ Recursion
+- **Arrays:** การสร้างและเข้าถึงข้อมูลผ่าน index
+- **Type Safety:** แจ้งเตือนเมื่อมีการกำหนดค่าผิดประเภท (Runtime Error)

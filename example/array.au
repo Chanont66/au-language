@@ -1,0 +1,31 @@
+// array.au — ตัวอย่างการใช้ array
+
+start {
+    show("=== Arrays ===")
+
+    // สร้าง array
+    int[] numbers = [10, 20, 30, 40, 50]
+    str[] fruits = ["แอปเปิ้ล", "กล้วย", "ส้ม", "มังคุด"]
+
+    // เข้าถึงสมาชิก
+    show("ตัวเลขแรก: " + numbers[0])
+    show("ผลไม้ที่ 2: " + fruits[1])
+
+    // ใช้ loop กับ array
+    show("=== รายการผลไม้ ===")
+    loop i from 0 to 4 {
+        show((i + 1) + ". " + fruits[i])
+    }
+
+    // array length
+    show("จำนวนตัวเลข: " + numbers.length)
+    show("จำนวนผลไม้: " + fruits.length)
+
+    // เปลี่ยนค่าใน array
+    numbers[0] = 99
+    show("เปลี่ยนตัวแรก: " + numbers[0])
+
+    // แสดง array ทั้งหมด
+    show("ตัวเลขทั้งหมด: " + numbers)
+    show("ผลไม้ทั้งหมด: " + fruits)
+}

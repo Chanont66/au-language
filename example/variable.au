@@ -1,0 +1,30 @@
+// variable.au — ตัวอย่างการประกาศตัวแปร (ต้องประกาศ type เสมอ)
+
+start {
+    // ตัวแปรประเภทต่างๆ
+    int age = 25
+    str name = "Somchai"
+    float height = 175.5
+    bool isStudent = true
+
+    show("=== ข้อมูลส่วนตัว ===")
+    show("ชื่อ: " + name)
+    show("อายุ: " + age)
+    show("ส่วนสูง: " + height)
+    show("เป็นนักเรียน: " + isStudent)
+
+    // เปลี่ยนค่าตัวแปร
+    age = 26
+    show("ปีหน้าอายุ: " + age)
+
+    // คำนวณ
+    int x = 10
+    int y = 3
+    show("x + y = " + (x + y))
+    show("x - y = " + (x - y))
+    show("x * y = " + (x * y))
+    show("x / y = " + (x / y))
+    show("x % y = " + (x % y))
+}
+
+// run_au example/variable.au

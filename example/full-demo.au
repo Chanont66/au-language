@@ -1,0 +1,63 @@
+
+func int add(int a, int b) {
+    return a + b
+}
+
+func str checkScore(int score) {
+    if score >= 80 {
+        return "เกรด A"
+    } else if score >= 50 {
+        return "ผ่าน"
+    } else {
+        return "ตก"
+    }
+}
+
+start {
+    show("=== AU Language (Simple Version) ===")
+
+    // 1. Variable & Types
+    str name = "AU"
+    int age = 1
+    show("Name: " + name + ", Version: " + age)
+
+    // 2. Arrays
+    int[] scores = [85, 42, 70]
+    show("คะแนนทั้งหมด: " + scores)
+    
+    // 3. Loop & Logic
+    show("\n=== ตรวจสอบผลสอบ ===")
+    loop i from 0 to 3 {
+        int s = scores[i]
+        show("คะแนน " + s + " => " + checkScore(s))
+    }
+
+    // 4. Function Call
+    int total = add(10, 20)
+    show("\n10 + 20 = " + total)
+
+    // 5. While Loop
+    int count = 3
+    show("\nCountdown:")
+    while count > 0 {
+        show(count)
+        count = count - 1
+    }
+    show("เสร็จสิ้น!")
+
+    show("\n=== ส่วนที่ตั้งใจให้ผิด (Error Test) ===")
+    
+    // 1. Type Error: พยายามเอา String ไปใส่ในตัวแปร int
+    // int bug1 = "I am a string"
+    // show(bug1)
+
+    // 2. Undefined Variable: เรียกใช้ตัวแปรที่ไม่มีอยู่จริง
+    // show(unknownVar)
+
+    // 3. Runtime Error: หารด้วยศูนย์
+    // int bug2 = 10 / 0
+
+    // 4. Array Error: เข้าถึง index ที่ไม่มีอยู่
+    // int[] smallArr = [1, 2]
+    // show(smallArr[99])
+}

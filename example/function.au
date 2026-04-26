@@ -1,0 +1,59 @@
+// function.au — ตัวอย่าง function
+
+// ฟังก์ชันบวกเลข
+func int add(int a, int b) {
+    return a + b
+}
+
+// ฟังก์ชันหาค่ามากสุด
+func int max(int a, int b) {
+    if a > b {
+        return a
+    }
+    return b
+}
+
+// ฟังก์ชัน void (ไม่ return ค่า)
+func void greet(str name) {
+    show("สวัสดี, " + name + "!")
+}
+
+// ฟังก์ชัน recursive: factorial
+func int factorial(int n) {
+    if n <= 1 {
+        return 1
+    }
+    return n * factorial(n - 1)
+}
+
+// ฟังก์ชัน fibonacci
+func int fib(int n) {
+    if n <= 0 {
+        return 0
+    }
+    if n == 1 {
+        return 1
+    }
+    return fib(n - 1) + fib(n - 2)
+}
+
+start {
+    show("=== Functions ===")
+
+    // เรียกใช้ฟังก์ชัน
+    int result = add(10, 20)
+    show("add(10, 20) = " + result)
+
+    show("max(15, 42) = " + max(15, 42))
+
+    greet("AU")
+
+    // recursive
+    show("5! = " + factorial(5))
+
+    // fibonacci
+    show("=== Fibonacci ===")
+    loop i from 0 to 10 {
+        show("fib(" + i + ") = " + fib(i))
+    }
+}
